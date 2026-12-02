@@ -15,11 +15,11 @@ public class OrderService(IPriceList priceList)
         return finalPrice;
     }
 
-    public List<string> GetReceipt(IEnumerable<MenuItem> menuItems)
+    public List<string> GetReceipt(IEnumerable<MenuItem> items)
     {
         List<string> receiptList = [];
 
-        foreach (MenuItem menuItem in menuItems)
+        foreach (MenuItem menuItem in items)
         {
             decimal price = GetPrice(menuItem);
             string receiptLine = menuItem.Describe(price);
@@ -28,8 +28,14 @@ public class OrderService(IPriceList priceList)
         return receiptList;
     }
 
-    private decimal GetTotal(IEnumerable<MenuItem> menuItems)
+    public decimal GetTotal(IEnumerable<MenuItem> items)
     {
-
+        decimal total = 0.00m;
+        foreach (MenuItem menuItem in items)
+        {
+            decimal price = GetPrice(menuItem);
+            total += price;
+        }
+        return total;
     }
 }
