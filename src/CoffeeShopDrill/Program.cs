@@ -34,7 +34,7 @@ foreach (string? receiptLine in receipt)
     Console.WriteLine(receiptLine);
 }
 
-Console.WriteLine($"R{total:0.00}");
+Console.WriteLine($"Total: R{total:0.00}");
 
 // var drink = new DailySpecial("Flat White", 10m);
 // var result = drink.CalculatePrice(8m);
