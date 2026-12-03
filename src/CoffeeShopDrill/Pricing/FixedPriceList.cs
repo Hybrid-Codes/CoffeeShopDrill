@@ -10,8 +10,8 @@ public class FixedPriceList : IPriceList
         _price = price;
     }
 
-    public decimal GetBasePrice(string itenName)
+    public decimal GetBasePrice(string itemmName)
     {
-        throw new NotImplementedException();
+        return _price;
     }
 }

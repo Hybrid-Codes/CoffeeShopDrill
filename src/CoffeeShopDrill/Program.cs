@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 // 1. Register: tell the container which class to hand out for each type
 ServiceCollection? services = new();
 services.AddScoped<IPriceList, MenuPriceList>();
+// This line is used for testing and hot swapping classes in DI
+services.AddSingleton<IPriceList>(sp => new FixedPriceList(20m)); // When registering the same interface twice in DI, the last registration wins
 services.AddScoped<OrderService>();
 // TODO: register OrderService (pick its lifetime)
 

@@ -4,5 +4,5 @@ namespace CoffeeShopDrill.Pricing;
 // It should expose one method that returns the base price for a menu item, looked up by the item's name.
 public interface IPriceList
 {
-    decimal GetBasePrice(string itenName);
+    decimal GetBasePrice(string itemName);
 }
