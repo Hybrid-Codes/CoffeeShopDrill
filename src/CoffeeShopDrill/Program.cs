@@ -29,7 +29,7 @@ IEnumerable <MenuItem> items =
 List<string>? receipt = orderService.GetReceipt(items);
 decimal total = orderService.GetTotal(items);
 
-foreach (var receiptLine in receipt)
+foreach (string? receiptLine in receipt)
 {
     Console.WriteLine(receiptLine);
     Console.WriteLine(total);
