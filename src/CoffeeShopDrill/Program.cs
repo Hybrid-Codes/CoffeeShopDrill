@@ -19,11 +19,21 @@ OrderService? orderService = scope.ServiceProvider.GetRequiredService<OrderServi
 
 // TODO 1: build the order
 // TODO 2: print the receipt lines and the total
-OrderService? order = new();
-order.GetReceipt();
-order.GetTotal();
+IEnumerable <MenuItem> items =
+[
+    new CoffeeDrink("Flat White", DrinkSizes.Large),
+    new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
+    new DailySpecial("Blueberry Muffin", 10m)
+];
 
+    List<string>? receipt = orderService.GetReceipt(items);
+    decimal total = orderService.GetTotal(items);
 
+foreach (var receiptLine in receipt)
+{
+    Console.WriteLine(receiptLine);
+    Console.WriteLine(total);
+}
 
 // var drink = new DailySpecial("Flat White", 10m);
 // var result = drink.CalculatePrice(8m);
