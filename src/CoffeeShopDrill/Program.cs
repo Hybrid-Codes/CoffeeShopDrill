@@ -26,8 +26,8 @@ IEnumerable <MenuItem> items =
     new DailySpecial("Blueberry Muffin", 10m)
 ];
 
-    List<string>? receipt = orderService.GetReceipt(items);
-    decimal total = orderService.GetTotal(items);
+List<string>? receipt = orderService.GetReceipt(items);
+decimal total = orderService.GetTotal(items);
 
 foreach (var receiptLine in receipt)
 {
