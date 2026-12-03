@@ -32,8 +32,9 @@ decimal total = orderService.GetTotal(items);
 foreach (string? receiptLine in receipt)
 {
     Console.WriteLine(receiptLine);
-    Console.WriteLine(total);
 }
+
+Console.WriteLine(total);
 
 // var drink = new DailySpecial("Flat White", 10m);
 // var result = drink.CalculatePrice(8m);
