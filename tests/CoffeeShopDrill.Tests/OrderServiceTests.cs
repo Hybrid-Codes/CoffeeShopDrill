@@ -1,7 +1,6 @@
 using CoffeeShopDrill.Menu;
 using CoffeeShopDrill.Orders;
 using CoffeeShopDrill.Pricing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace CoffeeShopDrill.Tests;
 
@@ -12,6 +11,22 @@ namespace CoffeeShopDrill.Tests;
 //   - The total equals the sum of the item prices.
 public class OrderServiceTests
 {
+    private readonly IPriceList _fixedPriceList = new FixedPriceList(20m);
+
+    private readonly OrderService _orderService;
+
+    private readonly IEnumerable<MenuItem> _items =
+    [
+        new CoffeeDrink("Flat White", DrinkSizes.Large),
+        new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
+        new DailySpecial("Blueberry Muffin", 10m)
+    ];
+
+    public OrderServiceTests()
+    {
+        _orderService = new(_fixedPriceList);
+    }
+
     [Fact]
     public void Large_Drink_1_4_Times_base_price()
     {
@@ -31,35 +46,14 @@ public class OrderServiceTests
     [Fact]
     public void Total_Equals_Sum_of_Item_Prices()
     {
-        IPriceList fixedPriceList = new FixedPriceList(20m);
-        OrderService orderService = new(fixedPriceList);
-
-        IEnumerable <MenuItem> items =
-        [
-            new CoffeeDrink("Flat White", DrinkSizes.Large),
-            new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
-            new DailySpecial("Blueberry Muffin", 10m)
-        ];
-        decimal result = orderService.GetTotal(items);
-        
+        decimal result = _orderService.GetTotal(_items);
         Assert.Equal(62.00m, result);
     }
 
     [Fact]
     public void Receipt_Has_One_Line_Per_Item()
     {
-        IPriceList fixedPriceList = new FixedPriceList(20m);
-        OrderService orderService = new(fixedPriceList);
-
-        IEnumerable <MenuItem> items =
-        [
-            new CoffeeDrink("Flat White", DrinkSizes.Large),
-            new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
-            new DailySpecial("Blueberry Muffin", 10m)
-        ];
-
-        List<string> receipt = orderService.GetReceipt(items);
-
+        List<string> receipt = _orderService.GetReceipt(_items);
         Assert.Equal(3, receipt.Count);
     }
 }
