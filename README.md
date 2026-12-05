@@ -1,69 +1,78 @@
-# Coffee Shop Drill: interfaces vs abstract classes
+# Coffee Shop Drill
 
-Practice project. Every code file contains only TODO comments; you write all the code.
-Time: about 30 to 45 minutes. Target: .NET 10.
+A small C# console app that prices a coffee shop order and prints a receipt.
+I built it from a practice brief ([docs/BRIEF.md](docs/BRIEF.md)) to work on object-oriented design, dependency injection and unit testing in .NET.
 
-## Run it
+## What it demonstrates
+
+- **Abstract base class with polymorphism:** `MenuItem` defines the shape; `CoffeeDrink` and `DailySpecial` each calculate their own price and description.
+- **Enum with an extension method:** `DrinkSizes` maps each size to a price multiplier (Small 1.0×, Regular 1.2×, Large 1.4×).
+- **Interface-based design:** `OrderService` depends on `IPriceList`, not on a concrete class, so price sources can be swapped.
+- **Dependency injection:** services are registered with `Microsoft.Extensions.DependencyInjection`, including a factory registration for a class that needs a constructor value.
+- **Unit tests (xUnit):** pricing rules, edge cases (a discount can't make a price negative) and order totals, tested without the DI container.
+
+## Project structure
+
 ```
-dotnet build
+src/CoffeeShopDrill/
+  Menu/      MenuItem, CoffeeDrink, DailySpecial, DrinkSizes
+  Pricing/   IPriceList, MenuPriceList, FixedPriceList
+  Orders/    OrderService (receipt lines and order total)
+  Program.cs DI setup and a sample order
+tests/CoffeeShopDrill.Tests/
+  OrderServiceTests.cs
+docs/
+  BRIEF.md   the original practice brief
+```
+
+## Running it
+
+Requires the .NET 10 SDK.
+
+```bash
 dotnet run --project src/CoffeeShopDrill
-dotnet test            # stretch goal
+dotnet test
 ```
 
-## The task
+Sample output with the real menu (`MenuPriceList`):
 
-### 1. Interface: swappable behaviour (`Pricing/`)
-- `IPriceList` with one method: `decimal GetBasePrice(string itemName)`.
-- `MenuPriceList`: real prices from a `Dictionary<string, decimal>`:
-
-  | Item | Base price |
-  |---|---|
-  | Flat White | R38.00 |
-  | Cappuccino | R36.00 |
-  | Hot Chocolate | R32.00 |
-  | Blueberry Muffin | R30.00 |
-
-  Decide what happens for an item that isn't on the menu.
-- `FixedPriceList`: takes one price in its constructor and returns it for every item (your fake).
-
-### 2. Abstract class: shared base with required parts (`Menu/MenuItem.cs`)
-- **abstract** property `string Name { get; }`: every child must provide it.
-- **abstract** method `decimal CalculatePrice(decimal basePrice)`: every child must provide it.
-- **normal** method `decimal RoundToCents(decimal amount)`: 2 decimal places, `MidpointRounding.AwayFromZero`. Shared, not overridable.
-- **virtual** method `string Describe(decimal price)`: returns `"{Name}: R{price:0.00}"`. Children may override it.
-
-### 3. Two children (`Menu/`)
-- `CoffeeDrink`: takes a name and a size. Price = base price × size factor (Small 1.0, Regular 1.2, Large 1.4), rounded with `RoundToCents`. Model the size as an `enum`.
-- `DailySpecial`: R10 off the base price, never below zero. **Overrides** `Describe` to append ` (daily special)`.
-
-### 4. A service that depends on the interface (`Orders/OrderService.cs`)
-- Takes an `IPriceList` in its **constructor**.
-- `List<string> GetReceipt(IEnumerable<MenuItem> items)`: one `Describe` line per item.
-- `decimal GetTotal(IEnumerable<MenuItem> items)`.
-
-### 5. Wire it up (`Program.cs`)
-Order a **Large Flat White**, a **Regular Cappuccino** and a **Blueberry Muffin as the daily special**.
-1. Print the receipt and total using `MenuPriceList`.
-2. Print them again using `FixedPriceList(20m)` **without changing any code inside `OrderService`**.
-
-### Check your output
-With `MenuPriceList`:
 ```
-Flat White (Large): R53.20        <- your Name format may differ
+Flat White (Large): R53.20
 Cappuccino (Regular): R43.20
 Blueberry Muffin: R20.00 (daily special)
 Total: R116.40
 ```
-With `FixedPriceList(20m)`: R28.00, R24.00, R10.00, total R62.00.
 
-## Stretch goals
-1. Register `IPriceList` and `OrderService` with `Microsoft.Extensions.DependencyInjection`
-   (`dotnet add src/CoffeeShopDrill package Microsoft.Extensions.DependencyInjection`) and resolve `OrderService` from the container.
-   Think about which lifetime each should have, and why.
-2. Write xUnit tests in `tests/CoffeeShopDrill.Tests` using `FixedPriceList`.
+With `FixedPriceList(20m)` registered instead:
 
-## Afterwards: questions you should be able to answer about your own code
-1. Why is `RoundToCents` not virtual?
-2. Why does `OrderService` take an `IPriceList` instead of a `MenuPriceList`?
-3. What happens if you write `new MenuItem()`? Why?
-4. If a new item type comes along (say, a Tea with free refills), what do you change, and what stays the same?
+```
+Flat White (Large): R28.00
+Cappuccino (Regular): R24.00
+Blueberry Muffin: R10.00 (daily special)
+Total: R62.00
+```
+
+## Design note: why `FixedPriceList` exists
+
+`MenuPriceList` holds the real menu prices. `FixedPriceList` returns the same base price for every item.
+The tests use it so they check the pricing *logic* rather than the menu data:
+if a menu price changes, the tests still pass, and they only fail when the calculation is wrong.
+Switching the app between the two is a one-line change in the DI registration, because `OrderService` only knows about `IPriceList`.
+
+## Design questions
+
+**1. Why is `RoundToCents` not virtual?**
+
+It doesn't need to be overridden. If every subclass could override the rounding, different items could round differently on the same receipt, which would give inconsistent totals.
+
+**2. Why does `OrderService` take an `IPriceList` instead of a `MenuPriceList`?**
+
+So the price list can be swapped without changing `OrderService`. It could be replaced with a better implementation, or with a test class. In this project that's `FixedPriceList`.
+
+**3. What happens if you write `new MenuItem()`? Why?**
+
+It fails to compile, because you can't create an instance of an abstract class or an interface. An abstract class is an incomplete blueprint: it can contain methods and properties with no implementation, so the compiler wouldn't know what code to run if you called them on a direct instance.
+
+**4. If a new item type comes along (say, a tea with free refills), what changes and what stays the same?**
+
+You add a new class, for example `TeaFreeRefills`, that inherits from `MenuItem` and overrides its methods, just like `CoffeeDrink` and `DailySpecial`. `OrderService` and `IPriceList` stay the same. This is the open/closed principle: open for extension, closed for modification.
