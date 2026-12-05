@@ -20,7 +20,7 @@ public class OrderServiceTests
     [Fact]
     public void CalculatePrice_DiscountBiggerThanPrice_ReturnsZero()
     {
-        DailySpecial special = new DailySpecial("Blueberry Muffin", 10m);
+        DailySpecial special = new("Blueberry Muffin", 10m);
         decimal result = special.CalculatePrice(5m);
         Assert.Equal(0m, result);
     }
