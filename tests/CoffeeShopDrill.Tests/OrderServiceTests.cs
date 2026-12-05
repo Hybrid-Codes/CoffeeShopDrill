@@ -42,6 +42,9 @@ public class OrderServiceTests
         ];
 
         decimal result = orderService.GetTotal(items);
+        List<string> receipt = orderService.GetReceipt(items);
+
+        Assert.Equal(3, receipt.Count);
         Assert.Equal(62.00m, result);
     }
 }
