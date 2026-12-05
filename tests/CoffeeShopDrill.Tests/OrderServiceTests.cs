@@ -40,11 +40,26 @@ public class OrderServiceTests
             new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
             new DailySpecial("Blueberry Muffin", 10m)
         ];
-
         decimal result = orderService.GetTotal(items);
+        
+        Assert.Equal(62.00m, result);
+    }
+
+    [Fact]
+    public void Receipt_Has_One_Line_Per_Item()
+    {
+        IPriceList fixedPriceList = new FixedPriceList(20m);
+        OrderService orderService = new(fixedPriceList);
+
+        IEnumerable <MenuItem> items =
+        [
+            new CoffeeDrink("Flat White", DrinkSizes.Large),
+            new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
+            new DailySpecial("Blueberry Muffin", 10m)
+        ];
+
         List<string> receipt = orderService.GetReceipt(items);
 
         Assert.Equal(3, receipt.Count);
-        Assert.Equal(62.00m, result);
     }
 }
