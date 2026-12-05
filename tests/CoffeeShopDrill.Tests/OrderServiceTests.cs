@@ -1,4 +1,7 @@
 using CoffeeShopDrill.Menu;
+using CoffeeShopDrill.Orders;
+using CoffeeShopDrill.Pricing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CoffeeShopDrill.Tests;
 
@@ -23,5 +26,22 @@ public class OrderServiceTests
         DailySpecial special = new("Blueberry Muffin", 10m);
         decimal result = special.CalculatePrice(5m);
         Assert.Equal(0m, result);
+    }
+
+    [Fact]
+    public void Total_Equals_Sum_of_Item_Prices()
+    {
+        IPriceList fixedPriceList = new FixedPriceList(20m);
+        OrderService orderService = new(fixedPriceList);
+
+        IEnumerable <MenuItem> items =
+        [
+            new CoffeeDrink("Flat White", DrinkSizes.Large),
+            new CoffeeDrink("Cappuccino", DrinkSizes.Regular),
+            new DailySpecial("Blueberry Muffin", 10m)
+        ];
+
+        decimal result = orderService.GetTotal(items);
+        Assert.Equal(62.00m, result);
     }
 }
